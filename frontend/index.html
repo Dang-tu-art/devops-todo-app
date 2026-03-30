@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Todo App</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 400px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 15px;
+    }
+
+    .top-buttons {
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .top-buttons button {
+      flex: 1;
+      margin: 0 5px;
+      background: #333;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #4facfe;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.8;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    li {
+      background: #f1f5f9;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+      color: green;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>📝 Todo App</h1>
+
+    <!-- 🔥 NÚT ABOUT + HEALTH -->
+    <div class="top-buttons">
+      <button onclick="goAbout()">About</button>
+      <button onclick="checkHealth()">Health</button>
+    </div>
+
+    <div class="input-group">
+      <input id="todoInput" placeholder="Nhập nội dung..." />
+      <button onclick="addTodo()">Add</button>
+    </div>
+
+    <ul id="list"></ul>
+
+    <div id="status"></div>
+  </div>
+
+  <script>
+    async function loadTodos() {
+      const res = await fetch('http://localhost:5000/todos');
+      const data = await res.json();
+
+      document.getElementById("list").innerHTML =
+        data.map(t => `<li>${t.title}</li>`).join("");
+    }
+
+    async function addTodo() {
+      const title = document.getElementById("todoInput").value;
+
+      if (!title) return alert("Nhập nội dung!");
+
+      await fetch('http://localhost:5000/todos', {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ title })
+      });
+
+      document.getElementById("todoInput").value = "";
+      loadTodos();
+    }
+
+    // 🔥 ABOUT
+    function goAbout() {
+      window.open('http://localhost:5000/about', '_blank');
+    }
+
+    // 🔥 HEALTH
+    async function checkHealth() {
+      const res = await fetch('http://localhost:5000/health');
+      const data = await res.json();
+
+      document.getElementById("status").innerText =
+        "Server status: " + data.status;
+    }
+
+    loadTodos();
+  </script>
+</body>
+</html>
